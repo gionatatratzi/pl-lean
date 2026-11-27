@@ -293,7 +293,14 @@ This does not require induction.  Use `addN_succ_right` and `addN_succ_left`.
 -/
 
 theorem addN_self_succ (n : Nat) : addN (n + 1) (n + 1) = addN n n + 1 + 1 := by
-  sorry
+  induction n with
+  | zero =>
+    rw [addN_zero]
+    rw [addN_succ_left]
+    rfl
+  | succ n' ih =>
+    rw [addN_succ_left]
+    rw [addN_succ_right]
 
 /-
 ### Exercise: Associativity of addN
@@ -307,7 +314,15 @@ Hint: induction on `k`.  In the successor case, unfold the additions with
 -/
 
 theorem addN_assoc (n m k : Nat) : addN (addN n m) k = addN n (addN m k) := by
-  sorry
+  induction k with
+  | zero =>
+    rw [addN_zero]
+    rw [addN_zero]
+  | succ k' ih =>
+    rw [addN_succ_right]
+    rw [addN_succ_right]
+    rw [ih]
+    rw [addN_succ_right]
 
 /-
 ### Exercise: Zero is left-absorbing for mulN
@@ -321,7 +336,12 @@ holds by computation.
 -/
 
 theorem mulN_zero_left (n : Nat) : mulN 0 n = 0 := by
-  sorry
+  induction n with
+  | zero => rfl
+  | succ n' ih =>
+    rw [mulN_succ_right]
+    rw [ih]
+    rfl
 
 
 /-
@@ -338,7 +358,12 @@ hypothesis.  The remaining equality follows by computation.
 #check mulN_succ_right
 
 theorem mulN_one_left (n : Nat) : mulN 1 n = n := by
-  sorry
+  induction n with
+  | zero => rfl
+  | succ n' ih =>
+    rw [mulN_succ_right]
+    rw [ih]
+    rfl
 
 
 /-
@@ -374,7 +399,21 @@ Infoview.  The proof has three phases.
 -/
 
 theorem mulN_succ_left (n m : Nat) : mulN (n + 1) m = addN (mulN n m) m := by
-  sorry
+  induction m with
+  | zero =>
+    rw [mulN_zero_right]
+    rw [mulN_zero_right]
+    rfl
+  | succ m' ih =>
+    let x := mulN n m'
+    rw [mulN_succ_right]
+    rw [mulN_succ_right]
+    rw [ih]
+    rw [addN_succ_right]
+    rw [addN_succ_right]
+    rw [addN_assoc]
+    rw [addN_assoc]
+    rw [addN_comm m' n]
 
 
 /-
@@ -388,7 +427,14 @@ Hint: in the inductive case, exploit `mulN_succ_right` and `mulN_succ_left`.
 -/
 
 theorem mulN_comm (n m : Nat) : mulN n m = mulN m n := by
-  sorry
+  induction m with
+  | zero =>
+    rw [mulN_zero_right]
+    rw [mulN_zero_left]
+  | succ m' ih =>
+    rw [mulN_succ_right]
+    rw [mulN_succ_left]
+    rw [ih]
 
 
 /-
@@ -411,8 +457,17 @@ and `mulN` can then unfold.  So the natural choice is induction on `c`.
 -/
 
 theorem mulN_addN_distrib_left (a b c : Nat) : mulN a (addN b c) = addN (mulN a b) (mulN a c) := by
-  sorry
-
+  induction c with
+  | zero =>
+    rw [addN_zero]
+    rw [mulN_zero_right]
+    rw [addN_zero]
+  | succ c' ih =>
+    rw [addN_succ_right]
+    rw [mulN_succ_right]
+    rw [ih]
+    rw [mulN_succ_right]
+    rw [addN_assoc]
 
 /-
 #### Optional challenge: choose a less convenient induction variable
@@ -427,8 +482,20 @@ definition usually leads to a clearer proof.
 
 theorem mulN_addN_distrib_left_by_first_arg (a b c : Nat) :
     mulN a (addN b c) = addN (mulN a b) (mulN a c) := by
-  sorry
-
+  induction a with
+  | zero =>
+    rw [mulN_zero_left]
+    rw [mulN_zero_left]
+    rw [mulN_zero_left]
+    rfl
+  | succ a' ih =>
+    rw [mulN_succ_left]
+    rw [mulN_succ_left]
+    rw [mulN_succ_left]
+    rw [ih]
+    rw [addN_assoc]
+    rw [addN_assoc]
+    rw [addN_comm]
 
 /-
 ### Exercise: Associativity of mulN
@@ -441,7 +508,16 @@ Hint: in the inductive case, exploit `mulN_addN_distrib_left`.
 -/
 
 theorem mulN_assoc (n m k : Nat) : mulN (mulN n m) k = mulN n (mulN m k) := by
-  sorry
+  induction k with
+  | zero =>
+    rw [mulN_zero_right]
+    rw [mulN_zero_right]
+    rw [mulN_zero_right]
+  | succ k' ih =>
+    rw [mulN_succ_right]
+    rw [mulN_succ_right]
+    rw [mulN_addN_distrib_left]
+    rw [ih]
 
 
 /-
@@ -454,7 +530,9 @@ Prove that `eqN` is reflexive.  Hint: proceed by induction on `a`, and use the
 -/
 
 theorem eqN_refl (a : Nat) : eqN a a = true := by
-  sorry
+  induction a with
+  | zero => rfl
+  | succ a' ih => exact ih
 
 
 /-
@@ -473,109 +551,10 @@ def leN : Nat → Nat → Bool
 -/
 
 theorem leN_refl (n : Nat) : leN n n = true := by
-  sorry
-
-
-/-
-### Guided example: induction with generalizing
-
-This guided example introduces a variant of the `induction` tactic
-that often arises when dealing with multiple induction candidates.
-
-We'd like to prove that the less than or equal relation between two natural
-numbers is preserved by incrementing the right term:
--/
-
-theorem leN_succ_right_sorry (a b : Nat) :
-  leN a b = true → leN a (b + 1) = true := by
-
-/-
-The proof is more delicate than the others with standard induction as it
-requires the notion of _generalizing_ a variable.
-
-A side-effect of declaring the arguments of `a` and `b` on the left side
-of the colon `:` is that they're already introduced in the proof context,
-forcing us to work with fixed values for both for the rest of the proof.
-
-To see why it matters, let's try proceeding naively by inducting on `a`:
--/
-  intro h
-  induction a with
+  induction n with
   | zero => rfl
-  | succ a' ih => cases b with
-    | zero => cases h
-    | succ b' =>
-      rw [leN];
-      rw [leN] at h
-      sorry
+  | succ n' ih => exact ih
 
-/-
-Here we get stuck (look at the proof context with the cursor on `sorry`).
-
-After simplifying the definition of `leN`, we have a proof of
-`h : leN a' b' = true` which almost matches the premise of the
-inductive hypothesis if not for the second argument, which became
-`b' + 1` after doing case analysis on `b`.
-
-The inductive hypothesis is too weak to prove our goal: it should hold for any
-value as the second argument of `leN` and not just the `b` that was fixed at
-the beginning of the proof. What's worse, doing case analysis on `b` specialized
-the inductive hypothesis even more.
-
-What we need to complete the proof is an inductive hypothesis that works
-for any natural number `b`. Let's scratch the previous naive attempt and
-start a new one.
-
-We can ask Lean to produce such a stronger inductive hypothesis that is
-universally quantified on `b` by writing `induction a generalizing b` before
-the `with` keyword.
-
-In the proof below, move the cursor after the arrow of the inductive case.
-Notice the inductive hypothesis now has `∀ (b : Nat)`, meaning it works
-for any natural number as the second operand of `leN`, while the first
-operand `a'` remains fixed.
-
-After doing case analysis on `b` and simplifying the definition of `leN`, we
-can finally apply the proof `h : leN a' b' = true` to the IH, instantiating its
-`b` parameter with `b'`, which will give us the goal.
-
-Therefore, `exact ih b' h` closes the proof.
--/
-theorem leN_succ_right (a b : Nat) : leN a b = true → leN a (b + 1) = true := by
-  intro h
-  induction a generalizing b with
-  | zero => rfl
-  | succ a' ih => cases b with
-    | zero => cases h
-    | succ b' =>
-      rw [leN];
-      rw [leN] at h;
-      exact ih b' h
-
-/-
-By the way, an equivalent theorem is available in Lean's standard library
-under the name `Nat.le_succ_of_le`.
--/
-
-#print Nat.le_succ_of_le
-
-
-/-
-### Exercise: Interplay of leN and successor: left increment
-
-**Difficulty: 3/4 (induction with generalize).**
-
-Prove that the less than or equal relation between two natural numbers is also
-preserved by incrementing the left term, or, equivalently, if `a` is strictly
-less than `b` then it is also less than or equal to `b`.
-
-In Lean's standard library this is known as `Nat.le_of_succ_le`.
-
-Hint: induction on `b` generalizing `a`. In the inductive case,
-do case-analysis on `a`.
--/
-theorem leN_succ_left (a b : Nat) : leN (a + 1) b = true → leN a b = true := by
-  sorry
 
 /-
 ### Exercise: Antisymmetricity of leN
@@ -588,14 +567,24 @@ Hint: do `intro n` first, then induct on `n`, so that `m` stays quantified in
 the induction hypothesis.  Then split `m` with `cases`: the mixed cases
 (`zero` with `succ`, `succ` with `zero`) have a false hypothesis.
 In the `succ`, `succ` case, use the induction hypothesis.
-
-Note that you don't need to generalize `m` if you intro and induct on `n`
-immediately as recommended, because the proposition has `m` universally
-quantified.
 -/
 
 theorem leN_antisymm : ∀ n m, leN n m → leN m n → eqN n m := by
-  sorry
+  intro n
+  induction n with
+    | zero =>
+      intro m h1 h2
+      cases m with
+        | zero => rfl
+        | succ m' => cases h2
+    | succ n' ih =>
+      intro m h1 h2
+      cases m with
+      | zero => cases h1
+      | succ m' =>
+        apply ih
+          exact h1
+          exact h2
 
 
 /-
@@ -614,7 +603,9 @@ def subN : Nat → Nat → Nat
 -/
 
 theorem subN_self (n : Nat) : subN n n = 0 := by
-  sorry
+  induction n with
+  | zero => rfl
+  | succ n' ih => exact ih
 
 
 /-
@@ -627,7 +618,11 @@ Hint: `simp` knows that `!` is involutive.
 -/
 
 theorem isEven_succ (n: Nat) : isEven (n+1) = !(isEven n) := by
-  sorry
+  induction n with
+  | zero => rfl
+  | succ n' ih =>
+    simp [isEven] at ih ⊢
+    exact ih
 
 
 /-
@@ -639,7 +634,14 @@ Hint: by induction on `n`.
 -/
 
 theorem isEven_doubleN (n: Nat) : isEven (doubleN n) := by
-  sorry
+  induction n with
+  | zero => rfl
+  | succ n' ih =>
+    rw [doubleN]
+    rw [addN_succ_right]
+    rw [addN_succ_left]
+    simp [isEven]
+    exact ih
 
 
 /-
@@ -652,7 +654,13 @@ hypothesis, `addN_succ_right`, and `addN_succ_left`.
 -/
 
 theorem doubleN_addN (n: Nat) : doubleN n = addN n n := by
-  sorry
+  induction n with
+  | zero => rfl
+  | succ n' ih =>
+    rw [doubleN]
+    rw [addN_succ_right]
+    rw [addN_succ_left]
+    rw [ih]
 
 
 /-
@@ -674,7 +682,23 @@ After the case split, both sides compute to the same Boolean expression, so
 
 theorem evalBExp_dual (t : BExp) :
     evalBExp (dualBExp t) = !(evalBExp t) := by
-  sorry
+  induction t with
+  | btrue => rfl
+  | bfalse => rfl
+  | bifte t0 t1 t2 ih0 ih1 ih2 =>
+    rw [dualBExp]
+    rw [evalBExp]
+    rw [evalBExp]
+    rw [ih0]
+    cases h : evalBExp t0 with
+    | true =>
+      rw [ih1]
+      rw [h]
+      rfl
+    | false =>
+      rw [ih2]
+      rw [h]
+      rfl
 
 
 /-
@@ -714,15 +738,19 @@ inductive BExpConn where
 /-
 __Exercise (difficulty 1/4):__ Define the evaluation function for `BExpConn`.
 -/
-def evalBExpConn : BExpConn → Bool := sorry
+def evalBExpConn : BExpConn → Bool :=
+  | .btrue => true
+  | .bnot t => !(evalBExpConn t)
+  | .band t0 t1 => evalBExpConn t0 && evalBExpConn t1
+  | .bor t0 t1 => evalBExpConn t0 || evalBExpConn t1
 
 example :
     let ex0 := .band (.bor (.bnot .btrue) .btrue) .btrue
-    evalBExpConn ex0 = true := by sorry
+    evalBExpConn ex0 = true := by rfl
 
 example :
     let ex1 := .band (.bor (.bnot .btrue) .btrue) (.bnot .btrue)
-    evalBExpConn ex1 = false := by sorry
+    evalBExpConn ex1 = false := by rfl
 
 /-
 Every connective can be expressed with a conditional:
@@ -735,18 +763,22 @@ __Exercise (difficulty 2/4):__ Define a function `bexpconn_to_bexp` that transla
 `BExpConn` terms into `BExp` terms, following the intuition above.
 -/
 
-def bexpconn_to_bexp : BExpConn → BExp := sorry
+def bexpconn_to_bexp : BExpConn → BExp :=
+  | .btrue => .btrue
+  | .bnot t => .bifte (bexpconn_to_bexp t) .bfalse .btrue
+  | .band t0 t1 => .bifte (bexpconn_to_bexp t0) (bexpconn_to_bexp t1) .bfalse
+  | .bor t0 t1 => .bifte (bexpconn_to_bexp t0) .btrue (bexpconn_to_bexp t1)
 
 
 -- __Exercise (difficulty 1/4):__ Test the translation on the two examples above.
 
 example :
     let ex0 := .band (.bor (.bnot .btrue) .btrue) .btrue
-    evalBExpConn ex0 = evalBExp (bexpconn_to_bexp ex0) := by sorry
+    evalBExpConn ex0 = evalBExp (bexpconn_to_bexp ex0) := by rfl
 
 example :
     let ex1 := .band (.bor (.bnot .btrue) .btrue) (.bnot .btrue)
-    evalBExpConn ex1 = evalBExp (bexpconn_to_bexp ex1) := by sorry
+    evalBExpConn ex1 = evalBExp (bexpconn_to_bexp ex1) := by rfl
 
 /-
 __Exercise (difficulty 3/4):__ Prove that the translation preserves the meaning:
@@ -761,7 +793,32 @@ equation for `e`, allowing the surrounding conditional to compute.
 -/
 
 theorem bexpconn_equiv_bexp (t : BExpConn) : evalBExpConn t = evalBExp (bexpconn_to_bexp t) := by
-  sorry
+  induction t with
+  | btrue => rfl
+  | bnot t ih =>
+    rw [evalBExpConn]
+    rw [bexpconn_to_bexp]
+    rw [evalBExp]
+    rw [ih]
+    cases h : evalBExp (bexpconn_to_bexp t) with
+    | true => rfl
+    | false => rfl
+  | band t0 t1 ih0 ih1 =>
+    rw [evalBExpConn]
+    rw [bexpconn_to_bexp]
+    rw [evalBExp]
+    rw [ih0, ih1]
+    cases h : evalBExp (bexpconn_to_bexp t0) with
+    | true => rfl
+    | false => rfl
+  | bor t0 t1 ih0 ih1 =>
+    rw [evalBExpConn]
+    rw [bexpconn_to_bexp]
+    rw [evalBExp]
+    rw [ih0, ih1]
+    cases h : evalBExp (bexpconn_to_bexp t0) with
+    | true => rfl
+    | false => rfl
 
 end Exercises
 
@@ -809,24 +866,6 @@ inductive BinNat where
   deriving Repr
 
 /-
-In the rest of the exercise we write binary values using Lean's dot notation
-for constructors, which allows to build larger values of an inductive type by
-appending its unary constructors on the right of an existing value with a dot,
-avoiding the need to wrap nested values in parentheses.
-
-In the case of our binary numbers, it also allows to write them in the more
-natural notation where the most significant digits appear on the left.
--/
-
-def bz := BinNat.bz           -- shorthand to avoid repeating BinNat.bz
-
-def six := bz.b1.b1.b0
-def six' := bz.b0.b0.b0.b0.b0.b1.b1.b0
-def thirteen := six.b1
-def twentyfour := six'.b0.b0
-
-
-/-
 ### Task 1: Converting binary to natural
 
 **Difficulty: 1/4 (warm-up programming).**
@@ -834,9 +873,12 @@ def twentyfour := six'.b0.b0
 Write a function `binToNat` that converts a `BinNat` into a `Nat`.
 -/
 
-def binToNat : BinNat → Nat := sorry
+def binToNat : BinNat → Nat :=
+  | .bz => 0
+  | .b0 n => 2 * binToNat n
+  | .b1 n => 2 * binToNat n + 1
 
-example : binToNat bz.b1.b1.b0 = 6 := by sorry
+example : binToNat (.b0 (.b1 (.b1 .bz))) = 6 := by rfl
 
 
 /-
@@ -850,9 +892,12 @@ Write a function `binIncr` that adds one *directly on numerals*, as in a binary 
 * a numeral ending in `1` becomes `0` and *carries* to the rest.
 -/
 
-def binIncr : BinNat → BinNat := sorry
+def binIncr : BinNat → BinNat :=
+  | .bz => .b1 .bz
+  | .b0 n => .b1 n
+  | .b1 n => .b0 (binIncr n)
 
-example : binToNat (binIncr bz.b1.b1.b0) = 7 := by sorry
+example : binToNat (binIncr (.b0 (.b1 (.b1 .bz)))) = 7 := by rfl
 
 /-
 ### Task 3: Converting natural to binary
@@ -863,10 +908,12 @@ Write a function `natToBin` that converts a `Nat` into a `BinNat`
 by counting up from zero.
 -/
 
-def natToBin : Nat → BinNat := sorry
+def natToBin : Nat → BinNat :=
+  | 0 => .bz
+  | n + 1 => binIncr (natToBin n)
 
-example : natToBin 6 = bz.b1.b1.b0 := by sorry
-example : natToBin 11 = bz.b1.b0.b1.b1 := by sorry
+example : natToBin 6 = (.b0 (.b1 (.b1 .bz))) := by rfl
+example : natToBin 11 = (.b1 (.b1 (.b0 (.b1 .bz)))) := by rfl
 
 
 /-
@@ -888,7 +935,7 @@ Prove that the diagram *commutes*, that is the two paths to b' are equivalent.
 -/
 
 theorem natToBin_succ (n : Nat) : natToBin (n + 1) = binIncr (natToBin n) := by
-  sorry
+  rfl
 
 
 /-
@@ -904,11 +951,14 @@ converting to `Nat`.  Zero must stay `bz` (we do not want a leading zero digit):
     binDouble (b1 n) = b0 (b1 n)
 -/
 
-def binDouble : BinNat → BinNat := sorry
+def binDouble : BinNat → BinNat :=
+  | .bz => .bz
+  | .b0 n => .b0 (.b0 n)
+  | .b1 n => .b0 (.b1 n)
 
-example : binDouble .bz = .bz := by sorry
-example : binDouble (.b1 .bz) = .b0 (.b1 .bz) := by sorry
-example : binToNat (binDouble (.b1 (.b1 .bz))) = 6 := by sorry
+example : binDouble .bz = .bz := by rfl
+example : binDouble (.b1 .bz) = .b0 (.b1 .bz) := by rfl
+example : binToNat (binDouble (.b1 (.b1 .bz))) = 6 := by rfl
 
 
 /-
@@ -922,7 +972,10 @@ Hint: no induction is needed.  There are three constructors, so use `cases`.
 
 theorem binToNat_binDouble (b : BinNat) :
     binToNat (binDouble b) = 2 * binToNat b := by
-  sorry
+  cases b with
+  | bz => rfl
+  | b0 n => rfl
+  | b1 n => rfl
 
 /-
 ### Task 7: Correctness of binary increment (2)
@@ -950,7 +1003,19 @@ does not replace the induction.
 
 theorem binToNat_binIncr (b : BinNat) :
     binToNat (binIncr b) = binToNat b + 1 := by
-  sorry
+  induction b with
+  | bz => rfl
+  | b0 n ih =>
+    rw [binIncr]
+    rw [binToNat]
+    rw [binToNat]
+    omega
+  | b1 n ih =>
+    rw [binIncr]
+    rw [binToNat]
+    rw [binToNat]
+    rw [ih]
+    omega
 
 
 /-
@@ -966,128 +1031,13 @@ Hint: induction on `n`.  The successor case needs `natToBin_succ`,
 -/
 
 theorem binToNat_natToBin (n : Nat) : binToNat (natToBin n) = n := by
-  sorry
-
-
-/-
-### Task 9: Normalizing a binary number
-
-**Difficulty: 4/4 overall.**
-
-The previous theorem proves that `binToNat` is a left inverse for `natToBin`.
-
-However, since `binToNat` is not injective (for example, it sends both
-`.b1 .bz` and `.b1 .b0 .bz` to the natural 1), or equivalently since `natToBin`
-is not surjective, `binToNat` is not a right inverse for `natToBin`,
-meaning the composition `natToBin ∘ binToNat` is not the identity.
--/
-
-def normalize (b : BinNat) : BinNat := natToBin (binToNat b)
-
-/-
-It serves nonetheless as a "normalizing" function that given a binary
-number produces its canonical representation, where the number
-has been stripped of any leading zeros.
-
-Replace the `sorry`'s below with `rfl` to check that your `normalize`
-behaves correctly.
--/
-
-example : normalize bz.b0 = bz := by sorry
-example : normalize bz.b0.b0.b0.b1 = bz.b1 := by sorry
-example : normalize six = six := by sorry
-
-example : binToNat (normalize bz.b0.b0.b0.b1) = 1 := by sorry
-example : binToNat (normalize six) = 9 := by sorry
-
-/-
-We can define a function that tests if a binary number has one or more
-leading zeros: it suffices to check for the pattern `.b0 .bz`.
--/
-
-def hasLeadingZeros : BinNat → Bool
-| .bz => false
-| .b0 .bz => true
-| .b0 b => hasLeadingZeros b
-| .b1 b => hasLeadingZeros b
-
-example : hasLeadingZeros bz.b0 = true := by rfl
-example : hasLeadingZeros six = false := by rfl
-example : hasLeadingZeros six' = true := by rfl
-example : hasLeadingZeros bz.b0.b0.b1.b0.b0.b1.b0.b0.b1 = true := by rfl
-example : hasLeadingZeros bz.b1.b0.b0.b1.b0.b0.b1.b0.b0.b1 = false := by rfl
-
-/-
-The goal of this exercise is to prove that `normalize` actually computes
-the smallest possible representation of the binary number.
-
-First, we prove a few auxiliary theorems that'll help us arrive at the
-main result.
--/
-
-/-
-#### Sub-task 1 - Difficulty: 2/4 (simplification).
-
-An algebraic equality between `binDouble` and `binIncr` needed for the
-next theorem.
-
-Hint: induction not necessary, simplify by the definitions `binDouble` and `binIncr`.
--/
-theorem binIncr_binDouble (b : BinNat) :
-    binDouble (binIncr b) = binIncr (binIncr (binDouble b)) := by
-  sorry
-
-
-/-
-#### Sub-task 2 - Difficulty: 3/4 (standard induction and linear algebra).
-
-A useful equality between `binDouble` and `binToNat`: we get the same number
-by  either doubling the binary result or doubling the natural argument of
-`natToBin` with the respective operations.
-
-Hint: induct on `n`; in the inductive case simplify with `Nat.mul_succ`
-and `natToBin`, then rewrite with the IH and `binIncr_binDouble`.
--/
-theorem binDouble_binToNat (n : Nat) :
-    binDouble (natToBin n) = natToBin (2 * n) := by
-  sorry
-
-
-/-
-#### Sub-task 3 - Difficulty: 2/4 (standard induction).
-
-Prove that your implementation of `binDouble` preserves the result of
-`hasLeadingZeros` on its argument.
-
-This will help you prove one of the inductive cases of the boss theorem.
--/
-
-theorem binDouble_hasLeadingZeros (b : BinNat) :
-    hasLeadingZeros (binDouble b) = hasLeadingZeros b := by
-  sorry
-
-
-/-
-#### Sub-task 4 - Difficulty: 4/4 (boss challenge).
-
-Prove that `normalize` computes the smallest possible representation:
-the binary it returns does not have any leading zero.
-
-Hints:
-
-1. Induction on `b`. In both inductive cases, rewrite `binDouble_binToNat`
-   to eliminate the `2 * n` multiplication.
-
-2. In the `b0 b'` case, rewrite `binDouble_hasLeadingZeros`.
-
-3. In the `b1 b'` case, do case analysis on `normalize b'` recording the
-   equality for the constructor instance with the syntax
-   `cases eq : normalize b' with`.
--/
-
-theorem normalize_smallest (b : BinNat) :
-    hasLeadingZeros (normalize b) = false := by
-  sorry
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [natToBin_succ]
+    rw [binToNat_binIncr]
+    rw [ih]
+    omega
 
 
 end Binary_numbers

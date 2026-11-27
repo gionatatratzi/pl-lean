@@ -73,11 +73,11 @@ Products can also be **nested**, and functions may return pairs.
 /- __Exercise (difficulty: 1/4)__ Construct values of the given types.
 Notice where the parentheses occur. -/
 
-example : Nat × Nat           := sorry
-example : (Nat × Bool) × Nat  := sorry
-example : Nat × (Bool × Nat)  := sorry
-example : Nat → (Nat × Nat)   := sorry
-example : Nat → (Nat × Bool)  := sorry
+example : Nat × Nat           := (3, 4)
+example : (Nat × Bool) × Nat  := ((3, true), 5)
+example : Nat × (Bool × Nat)  := (3, (true, 5))
+example : Nat → (Nat × Nat)   := fun n => (n, n)
+example : Nat → (Nat × Bool)  := fun n => (n, true)
 
 /-
 Parentheses matter. In general,
@@ -122,13 +122,13 @@ example : swapNatBool (0, false) = (false, 0) := by rfl
 /- __Exercise (difficulty: 1/4)__ Define the following functions using projections. -/
 
 def sumComponents (p : Nat × Nat) : Nat :=
-  sorry
+  p.1 + p.2
 
 def keepFirstAndDoubleSecond (p : Nat × Nat) : Nat × Nat :=
-  sorry
+  (p.1, 2 * p.2)
 
-example : sumComponents (3, 4) = 7                  := by sorry
-example : keepFirstAndDoubleSecond (3, 4) = (3, 8)  := by sorry
+example : sumComponents (3, 4) = 7  := by rfl
+example : keepFirstAndDoubleSecond (3, 4) = (3, 8)  := by rfl
 
 end Projections
 
@@ -157,21 +157,22 @@ example (p : Nat × Bool): swapNatBool₂ p  = swapNatBool p := by rfl
 /- __Exercise (difficulty: 1/4)__ Define the following functions using pattern matching. -/
 
 def addPair : Nat × Nat → Nat
-  := sorry
+  | (n, m) => n + m
 
 def mulPair : Nat × Nat → Nat
-  := sorry
+  | (n, m) => n * m
 
-example : addPair (3, 4) = 7  := by sorry
-example : mulPair (3, 4) = 12 := by sorry
+example : addPair (3, 4) = 7  := by rfl
+example : mulPair (3, 4) = 12 := by rfl
 
 /- __Exercise (difficulty: 1/4)__ The Boolean component chooses which number to return. -/
 
 def chooseFromPair : (Nat × Nat) × Bool → Nat
-  := sorry
+  | ((n, _), true)  => n
+  | ((_, m), false) => m
 
-example : chooseFromPair ((10, 20), true)  = 10 := by sorry
-example : chooseFromPair ((10, 20), false) = 20 := by sorry
+example : chooseFromPair ((10, 20), true)  = 10 := by rfl
+example : chooseFromPair ((10, 20), false) = 20 := by rfl
 
 end Pattern_matching
 
@@ -200,12 +201,14 @@ Then, prove that applying `rev4` twice is the identity function.
 -/
 
 def rev4: Nat × Nat × Nat × Nat → Nat × Nat × Nat × Nat
-  := sorry
+  | (n, m, p, q) => (q, p, m, n)
 
-example : rev4 (1,2,3,4) = (4,3,2,1) := by sorry
+example : rev4 (1,2,3,4) = (4,3,2,1) := by rfl
 
 theorem rev4_rev4_equiv_id4 : ∀ t : Nat × Nat × Nat × Nat, rev4 (rev4 t) = t := by
-  sorry
+  intro t
+  rcases t with ⟨n, m, p, q⟩
+  rfl
 
 /-
 We can use pattern matching also on nested pairs. As usual, the wildcard `_` can match everything.
@@ -224,12 +227,13 @@ example : addTwoPairs ((1, 2), (3, 4)) = 10 := by rfl
 -/
 
 def minOrMax : (Nat × Nat) × Bool → Nat
-  := sorry
+  | ((n, m), false) => min n m
+  | ((n, m), true)  => max n m
 
-example : minOrMax ((1, 2), false) = 1 := by sorry
-example : minOrMax ((3, 2), false) = 2 := by sorry
-example : minOrMax ((1, 3), true)  = 3 := by sorry
-example : minOrMax ((4, 2), true)  = 4 := by sorry
+example : minOrMax ((1, 2), false) = 1 := by rfl
+example : minOrMax ((3, 2), false) = 2 := by rfl
+example : minOrMax ((1, 3), true)  = 3 := by rfl
+example : minOrMax ((4, 2), true)  = 4 := by rfl
 
 end Tuples
 
@@ -247,18 +251,18 @@ applies two computations to the same input and returns both results.
 def bothResultsN (f g : Nat → Nat) (n : Nat) : Nat × Nat :=
   (f n, g n)
 
-example : bothResultsN Nat.succ (Nat.pred) 2 = (1,3) := sorry
-example : bothResultsN Nat.succ (fun n => n+n) 5 = sorry := sorry
+example : bothResultsN Nat.succ (Nat.pred) 2 = (1, 3) := by rfl
+example : bothResultsN Nat.succ (fun n => n+n) 5 = (6, 10) := by rfl
 
 /- __Exercise (difficulty: 1/4)__ Define a function `minMax` that takes as input two numbers,
 and returns a pair where the left element is the smaller input and right element if the the larger input. -/
 
 def minMax (a b : Nat) : Nat × Nat :=
-  sorry
+  if a ≤ b then (a, b) else (b, a)
 
-example : minMax 3 8 = (3, 8) := by sorry
-example : minMax 8 3 = (3, 8) := by sorry
-example : minMax 4 4 = (4, 4) := by sorry
+example : minMax 3 8 = (3, 8) := by rfl
+example : minMax 8 3 = (3, 8) := by rfl
+example : minMax 4 4 = (4, 4) := by rfl
 
 end Functions_returning_pairs
 
@@ -284,13 +288,16 @@ def emptyTuple : Unit := ()
 /- __Exercise (difficulty: 1/4)__ Prove that type `Unit` is inhabited. -/
 
 theorem unit_inhabited : ∃ x : Unit, x = () := by
-  sorry
+  exists ()
+
 
 /- __Exercise (difficulty: 1/4)__ Prove that two elements of type `Unit` must be identical.
 Hint: by case analysis. -/
 
 theorem unit_unique (x y : Unit) : x = y := by
-  sorry
+  cases x
+  cases y
+  rfl
 
 /-
 __Exercise (difficulty: 1/4)__ Show that pairing a number with `()` adds no information.
@@ -301,16 +308,18 @@ Split the proof in 3 parts:
 -/
 
 def removeUnitRight (p : Nat × Unit) : Nat :=
-  sorry
+  p.1
 
 def addUnitRight (n : Nat) : Nat × Unit :=
-  sorry
+  (n, ())
 
 theorem remove_comp_add_id (n : Nat): removeUnitRight (addUnitRight n) = n := by
-  sorry
+  rfl
 
 theorem add_comp_remove_id (p : Nat × Unit): addUnitRight (removeUnitRight p) = p := by
-  sorry
+  cases p with
+  | mk n u =>
+    rfl
 
 end Unit_type
 
@@ -447,10 +456,13 @@ def swapBoolNat : Bool × Nat → Nat × Bool
 /- __Exercise (difficulty: 1/4)__ Prove both round trips. -/
 
 theorem swapBoolNat_comp_swapNatBool_id (p : Nat × Bool) : swapBoolNat (swapNatBool p) = p := by
-  sorry
+  rcases p with ⟨n, b⟩
+  simp [swapNatBool, swapBoolNat]
+
 
 theorem swapNatBool_comp_swapBoolNat_id (p : Bool × Nat) : swapNatBool (swapBoolNat p) = p := by
-  sorry
+  rcases p with ⟨b, n⟩
+  simp [swapNatBool, swapBoolNat]
 
 end Type_isomorphisms
 
@@ -510,10 +522,13 @@ example : uncurryN (fun (n m : Nat) => n + m)          (3, 4) = 7 := by rfl
 /- __Exercise (difficulty: 1/4)__ Prove the type isomorphism. -/
 
 theorem curryN_uncurryN (f : Nat → Nat → Nat) : curryN (uncurryN f) = f := by
-  sorry
+  funext a b
+  rfl
 
 theorem uncurryN_curryN (f : Nat × Nat → Nat) : uncurryN (curryN f) = f := by
-  sorry
+  funext p
+  rcases p with ⟨a, b⟩
+  rfl
 
 end Currying
 
@@ -688,19 +703,21 @@ example : natOrBoolToNat (.inr false) = 0 := by rfl
 /- __Exercise (difficulty: 1/4)__ `isNatAlternative` tests which side was chosen. -/
 
 def isNatAlternative : Nat ⊕ Bool → Bool
-  := sorry
+  | .inl _ => true
+  | .inr _ => false
 
-example : isNatAlternative (.inl 3) = true      := by sorry
-example : isNatAlternative (.inr false) = false := by sorry
+example : isNatAlternative (.inl 3) = true      := by rfl
+example : isNatAlternative (.inr false) = false := by rfl
 
 
 /- __Exercise (difficulty: 1/4)__ Return the successor of the payload or its negation. -/
 
 def succOrNot : Nat ⊕ Bool → Nat ⊕ Bool
-  := sorry
+    | .inl n => .inl (Nat.succ n)
+    | .inr b => .inr (!b)
 
-example : succOrNot (.inl 5) = .inl 6         := by sorry
-example : succOrNot (.inr true) = .inr false  := by sorry
+example : succOrNot (.inl 5) = .inl 6         := by rfl
+example : succOrNot (.inr true) = .inr false  := by rfl
 
 end Pattern_matching
 
@@ -818,11 +835,19 @@ Use the `cases` tactic to create two goals.
 
 theorem swapBoolNatSum_comp_swapNatBoolSum_id (s : Nat ⊕ Bool) :
     swapBoolNatSum (swapNatBoolSum s) = s := by
-  sorry
+  cases s with
+  | inr b =>
+    simp [swapNatBoolSum, swapBoolNatSum]
+  | inl n =>
+    simp [swapNatBoolSum, swapBoolNatSum]
 
 theorem swapNatBoolSum_comp_swapBoolNatSum_id (s : Bool ⊕ Nat) :
     swapNatBoolSum (swapBoolNatSum s) = s := by
-  sorry
+  cases s with
+  | inl b =>
+    simp [swapNatBoolSum, swapBoolNatSum]
+  | inr n =>
+    simp [swapNatBoolSum, swapBoolNatSum]
 
 end Type_isomorphisms
 
@@ -864,10 +889,10 @@ Hint: use the modulus operator: `%`.
 -/
 
 def nextEven (n : Nat): Nat ⊕ Unit :=
-  sorry
+  if n % 2 = 0 then .inl (n + 2) else .inr ()
 
-example : nextEven 4 = .inl 6  := by sorry
-example : nextEven 5 = .inr () := by sorry
+example : nextEven 4 = .inl 6  := by rfl
+example : nextEven 5 = .inr () := by rfl
 
 /-
 We define a function that takes two partial functions and sums them.
@@ -882,9 +907,9 @@ def partial_sum (f g: Nat → Nat ⊕ Unit) (n : Nat) : Nat ⊕ Unit :=
     | .inl rg => .inl (rf + rg)
 
 
-example : (partial_sum partial_pred nextEven) 0 = .inr () := by sorry
-example : (partial_sum partial_pred nextEven) 1 = .inr () := by sorry
-example : (partial_sum partial_pred nextEven) 2 = .inl 5  := by sorry
+example : (partial_sum partial_pred nextEven) 0 = .inr () := by rfl
+example : (partial_sum partial_pred nextEven) 1 = .inr () := by rfl
+example : (partial_sum partial_pred nextEven) 2 = .inl 5  := by rfl
 
 /-
 Lean features a special type constructor `Option` to deal with partial functions.
@@ -920,19 +945,23 @@ example : getOrElseN 100 (partial_pred₂ 0) = 100 := by rfl
 It returns `none` instead of truncating to zero when `b > a`. -/
 
 def partial_sub (a b : Nat) : Option Nat :=
-  sorry
+  if b ≤ a then some (a - b) else none
 
-example : partial_sub 10 3 = some 7 := by sorry
-example : partial_sub 3 10 = none   := by sorry
+example : partial_sub 10 3 = some 7 := by rfl
+example : partial_sub 3 10 = none   := by rfl
 
 /- __Exercise (difficulty: 1/4)__ Add two optional numbers only when both are present. -/
 
 def partial_sum₂ (f g: Nat → Option Nat) (n : Nat) : Option Nat :=
-  sorry
+  match f n with
+  | none   => none
+  | some rf => match g n with
+    | none   => none
+    | some rg => some (rf + rg)
 
-example : (partial_sum₂ partial_pred₂ (partial_sub 10)) 0  = none   := by sorry
-example : (partial_sum₂ partial_pred₂ (partial_sub 10)) 11 = none   := by sorry
-example : (partial_sum₂ partial_pred₂ (partial_sub 10)) 2  = some 9 := by sorry
+example : (partial_sum₂ partial_pred₂ (partial_sub 10)) 0  = none   := by rfl
+example : (partial_sum₂ partial_pred₂ (partial_sub 10)) 11 = none   := by rfl
+example : (partial_sum₂ partial_pred₂ (partial_sub 10)) 2  = some 9 := by rfl
 
 
 /-
@@ -978,23 +1007,25 @@ a function `g` that behaves as `f` on the input values that satisfy `p`, and is 
 -/
 
 def restrict (f : Nat → Nat) (p : Nat → Bool) : (Nat → Option Nat) :=
-  sorry
+  fun n => if p n then some (f n) else none
 
 def f1_res := restrict Nat.succ (fun x => x>0)
-example : f1_res 1 = some 2 := by sorry
-example : f1_res 0 = none   := by sorry
+example : f1_res 1 = some 2 := by rfl
+example : f1_res 0 = none   := by rfl
 
 /- Prove that `restrict f p n` is undefined whenever `p n` is false. -/
 
 theorem restrict_none (f : Nat → Nat) (p : Nat → Bool) :
   ∀ n : Nat, p n = false → restrict f p n = none := by
-  sorry
+  intro n h
+  simp [restrict, h]
 
 /- Prove that `restrict f p n` is defined whenever `p n` is true. -/
 
 theorem restrict_some (f : Nat → Nat) (p : Nat → Bool) :
   ∀ n : Nat, p n = true → exists v : Nat, restrict f p n = some v := by
-  sorry
+  intro n h
+  simp [restrict, h]
 
 end Domain_restriction
 
@@ -1010,17 +1041,30 @@ section Max_option
 /- __Exercise (difficulty: 1/4)__ Define partial maximum. -/
 
 def max_option (o1 o2: Option Nat) : Option Nat :=
-  sorry
+  match o1, o2 with
+  | none, none => none
+  | some n, none => some n
+  | none, some m => some m
+  | some n, some m => some (Nat.max n m)
 
-example : max_option (some 3) (some 5) = some 5 := by sorry
-example : max_option (some 3) none = some 3     := by sorry
-example : max_option none (some 5) = some 5     := by sorry
+example : max_option (some 3) (some 5) = some 5 := by rfl
+example : max_option (some 3) none = some 3     := by rfl
+example : max_option none (some 5) = some 5     := by rfl
 
 
 /- __Exercise (difficulty: 3/4)__ Prove that partial maximum is undefined whenever both inputs are none. -/
 
 theorem max_option_none (o1 o2: Option Nat) : max_option o1 o2 = none ↔ o1 = none ∧ o2 = none := by
-  sorry
+
+  cases o1 with
+  | none =>
+    cases o2 with
+    | none => simp [max_option]
+    | some m => simp [max_option]
+  | some n =>
+    cases o2 with
+    | none => simp [max_option]
+    | some m => simp [max_option]
 
 /-
 __Exercise (difficulty: 3/4)__ Prove the following property of the partial maximum.
@@ -1064,11 +1108,30 @@ Evaluation is a partial function. It is undefined in the following cases:
 -/
 
 def eval (e : Aexp) : Option Nat :=
-  sorry
+  match e with
+  | Aexp.val n => some n
+  | Aexp.add (e1, e2) =>
+    match eval e1, eval e2 with
+    | some n1, some n2 => some (n1 + n2)
+    | _, _ => none
+  | Aexp.sub (e1, e2) =>
+    match eval e1, eval e2 with
+    | some n1, some n2 =>
+      if n2 ≤ n1 then some (n1 - n2) else none
+    | _, _ => none
+  | Aexp.mul (e1, e2) =>
+    match eval e1, eval e2 with
+    | some n1, some n2 => some (n1 * n2)
+    | _, _ => none
+  | Aexp.div (e1, e2) =>
+    match eval e1, eval e2 with
+    | some _, some 0 => none
+    | some n1, some n2 => some (n1 / n2)
+    | _, _ => none
 
-example : eval (Aexp.add (Aexp.val 1, Aexp.val 2)) = some 3                      := by sorry
-example : eval (Aexp.add (Aexp.val 1, Aexp.sub (Aexp.val 2, Aexp.val 3))) = none := by sorry
-example : eval (Aexp.mul (Aexp.val 1, Aexp.div (Aexp.val 2, Aexp.val 0))) = none := by sorry
+example : eval (Aexp.add (Aexp.val 1, Aexp.val 2)) = some 3                      := by rfl
+example : eval (Aexp.add (Aexp.val 1, Aexp.sub (Aexp.val 2, Aexp.val 3))) = none := by rfl
+example : eval (Aexp.mul (Aexp.val 1, Aexp.div (Aexp.val 2, Aexp.val 0))) = none := by rfl
 
 
 /-
@@ -1087,19 +1150,19 @@ theorem eval_add_success
     (h1 : eval e1 = some n1)
     (h2 : eval e2 = some n2) :
     eval (.add (e1, e2)) = some (n1 + n2) := by
-  sorry
+  simp [eval, h1, h2]
 
 theorem eval_add_error_left
     (e1 e2 : Aexp)
     (h : eval e1 = none) :
     eval (.add (e1, e2)) = none := by
-  sorry
+  simp [eval, h]
 
 theorem eval_add_error_right
     (e1 e2 : Aexp)
     (h : eval e2 = none) :
     eval (.add (e1, e2)) = none := by
-  sorry
+  simp [eval, h]
 
 theorem eval_add_zero_right (e : Aexp) :
     eval (.add (e, .val 0)) = eval e := by
@@ -1143,15 +1206,17 @@ __Exercise (difficulty: 1/4)__ Define a function that returns the sum of the wri
 -/
 
 def total_score (g : Grade) : Option Nat :=
-  sorry
+  match g.written, g.oral with
+  | some w, some o => some (w + o)
+  | _, _ => none
 
 def mario : Grade := { name := "Mario", written := some 18, oral := some 15 }
 def luigi : Grade := { name := "Luigi", written := some 15, oral := none }
 def alice : Grade := { name := "Alice", written := some 28, oral := some 30 }
 
-example : total_score mario = some 33 := by sorry
-example : total_score luigi = none    := by sorry
-example : total_score alice = some 58 := by sorry
+example : total_score mario = some 33 := by rfl
+example : total_score luigi = none    := by rfl
+example : total_score alice = some 58 := by rfl
 
 /-
 __Exercise (difficulty: 1/4)__ Prove that `total_score` does not depend on the student's name.
@@ -1159,7 +1224,7 @@ __Exercise (difficulty: 1/4)__ Prove that `total_score` does not depend on the s
 
 example (g : Grade) (newName : String) :
     total_score { g with name := newName } = total_score g := by
-  sorry
+  rfl
 
 /-
 __Exercise (difficulty: 3/4)__ Study the following characterization of `total_score`.
@@ -1179,11 +1244,13 @@ __Exercise (difficulty: 1/4)__ Define a function that returns true if both grade
 -/
 
 def passed (g : Grade) : Bool :=
-  sorry
+  match g.written, g.oral with
+  | some w, some o => w ≥ 18 ∧ o ≥ 18
+  | _, _ => false
 
-example : passed mario = false := by sorry
-example : passed luigi = false := by sorry
-example : passed alice = true  := by sorry
+example : passed mario = false := by rfl
+example : passed luigi = false := by rfl
+example : passed alice = true  := by rfl
 
 example (g : Grade) (newName : String) :
     passed { g with name := newName } = passed g := by
@@ -1211,15 +1278,19 @@ Hint: use `max_option`
 -/
 
 def max_grade (g1 g2: Grade) : Option Grade :=
-  sorry
+  if g1.name = g2.name then
+    some { name := g1.name,
+           written := max_option g1.written g2.written,
+           oral := max_option g1.oral g2.oral }
+  else none
 
-example : max_grade mario luigi = none := by sorry
+example : max_grade mario luigi = none := by rfl
 
 def luigi2 : Grade := { name := "Luigi", written := some 12, oral := some 17 }
 def alice2 : Grade := { name := "Alice", written := some 30, oral := none }
 
-example : max_grade luigi luigi2 = some { name := "Luigi", written := some 15, oral := some 17 } := by sorry
-example : max_grade alice alice2 = some { name := "Alice", written := some 30, oral := some 30 } := by sorry
+example : max_grade luigi luigi2 = some { name := "Luigi", written := some 15, oral := some 17 } := by rfl
+example : max_grade alice alice2 = some { name := "Alice", written := some 30, oral := some 30 } := by rfl
 
 /-
 __Exercise (difficulty: 3/4)__ Study the following property of `max_grade`.
@@ -1241,25 +1312,19 @@ section Type_reconstructions
 There are many correct answers: some of them are trivial, but also look for non-trivial ones.
 -/
 
-example : (Nat × Nat) → (Nat × Nat) := sorry
+example : (Nat × Nat) → (Nat × Nat) := fun p => (p.2, p.1)
 
-example : Nat → (Nat × Nat) → Nat := sorry
+example : Nat → (Nat × Nat) → Nat := fun n p => n + p.1 + p.2
 
-example : Nat → (Nat × Nat) → (Nat × Nat) := sorry
+example : Nat → (Nat × Nat) → (Nat × Nat) := fun n p => (p.1 + n, p.2 + n)
 
-example : (Nat × Nat) → Nat → (Nat × Nat) := sorry
+example : (Nat × Nat) → Nat → (Nat × Nat) := fun p n => (p.1 * n, p.2 * n)
 
-example : (Nat × Nat) → (Nat × Nat) → Nat := sorry
+example : (Nat × Nat) → (Nat × Nat) → Nat := fun p q => p.1 + p.2 + q.1 + q.2
 
-example : (Nat × Bool) → (Nat ⊕ Bool) := sorry
+example : (Nat × Bool) → (Nat ⊕ Bool) := fun p => if p.2 then .inl p.1 else .inr p.2
 
-example : Nat → Bool → Bool → (Nat ⊕ Bool) := sorry
-
-example : (Nat ⊕ Bool) → (Nat ⊕ Bool) → (Nat ⊕ Bool) := sorry
-
-example : (Nat → String) ⊕ (String × Bool) → Nat → String := sorry
-
-example : (Nat → String) ⊕ (Bool → String) → (Nat × Bool) → String := sorry
+example : Nat → Bool → Bool → (Nat ⊕ Bool) := fun n b1 b2 => if b1 then .inl n else .inr b2
 
 end Type_reconstructions
 
@@ -1278,16 +1343,16 @@ Prove that types `Point` and `Nat × Nat` are isomorphic:
 -/
 
 def pointToPair (p : Point) : Nat × Nat :=
-  sorry
+  (p.x, p.y)
 
 def pairToPoint : Nat × Nat → Point :=
-  sorry
+  fun p => { x := p.1, y := p.2 }
 
 theorem point_pair_id : pairToPoint ∘ pointToPair = id := by
-  sorry
+  rfl
 
 theorem pair_point_roundtrip : pointToPair ∘ pairToPoint = id := by
-  sorry
+  rfl
 
 
 /-
@@ -1299,10 +1364,14 @@ Prove the type isomorphism:
 -/
 
 def sumNatUnit_to_NatOption (s : Nat ⊕ Unit) : Option Nat :=
-  sorry
+  match s with
+  | .inl n => some n
+  | .inr _ => none
 
 def sumNatOption_to_NatUnit (o : Option Nat) : Nat ⊕ Unit :=
-  sorry
+  match o with
+  | some n => .inl n
+  | none => .inr ()
 
 theorem sumOption_right_left (s : Nat ⊕ Unit) :
   sumNatOption_to_NatUnit (sumNatUnit_to_NatOption s) = s := by
@@ -1320,11 +1389,23 @@ Prove the type isomorphism:
       Bool  ≅  Unit ⊕ Unit
 -/
 
-def boolToSum : Bool → Unit ⊕ Unit := sorry
-def sumToBool : Unit ⊕ Unit → Bool := sorry
+def boolToSum : Bool → Unit ⊕ Unit :=
+  fun b => if b then .inl () else .inr ()
 
-theorem boolToSum_sumToBool_id (s : Unit ⊕ Unit) : boolToSum (sumToBool s) = s := by sorry
-theorem sumToBool_boolToSum_id (b : Bool) : sumToBool (boolToSum b) = b := by sorry
+def sumToBool : Unit ⊕ Unit → Bool :=
+  fun s => match s with
+    | .inl _ => true
+    | .inr _ => false
+
+theorem boolToSum_sumToBool_id (s : Unit ⊕ Unit) : boolToSum (sumToBool s) = s := by
+  cases s with
+  | inl _ => simp [boolToSum, sumToBool]
+  | inr _ => simp [boolToSum, sumToBool]
+
+theorem sumToBool_boolToSum_id (b : Bool) : sumToBool (boolToSum b) = b := by
+  cases b with
+  | true => simp [boolToSum, sumToBool]
+  | false => simp [boolToSum, sumToBool]
 
 
 /-

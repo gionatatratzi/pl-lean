@@ -13,21 +13,33 @@ section Universal
 
 theorem forall_forall_swap {A B : Type} {R : A → B → Prop} :
     (∀ x, ∀ y, R x y) → ∀ y, ∀ x, R x y :=
-  sorry
+  fun h y x => h x y
 
 
 /- __Exercise (difficulty 1/4)__ Prove the following theorem. -/
 
 example (f : Nat → Nat) (P Q : Nat → Prop) (h1 : ∀ x, P x → Q (f x)) (h2 : ∀ y, P y) :
   ∀ x, Q (f x) := by
-  sorry
+  intro x
+  apply h1
+  apply h2
 
 
 /- __Exercise (difficulty: 2/4)__ A universal quantifier distributes over conjunction. -/
 
 theorem forall_and_tac {A : Type} {P Q : A → Prop} :
     (∀ x, P x ∧ Q x) ↔ (∀ x, P x) ∧ (∀ x, Q x) := by
-  sorry
+  constructor
+  . intro h
+    constructor
+    . intro x
+      exact (h x).left
+    . intro x
+      exact (h x).right
+  . intro h x
+    constructor
+    . exact h.left x
+    . exact h.right x
 
 
 /- __Exercise (difficulty: 2/4)__ Same as before, but in term mode. -/
@@ -41,19 +53,31 @@ theorem forall_and_term {A : Type} {P Q : A → Prop} :
 
 example (f : Nat → Nat) (P : Nat → Prop) (h : ∀ x, P x → P (f x)) :
   ∀ x, P x → P (f (f x)) := by
-  sorry
+  intro x px
+  apply h
+  apply h
+  exact px
 
 
 /- __Exercise (difficulty: 2/4)__ -/
 
 example: True ↔ (∀ q: Prop, q → q) := by
-  sorry
+  constructor
+  . intro _ q hq
+    exact hq
+  . intro h
+    trivial
 
 
 /- __Exercise (difficulty: 3/4)__ Yoneda lemma. -/
 
 theorem yoneda (P : Prop) : P ↔ (∀ Q: Prop, (P → Q) → Q) := by
-  sorry
+  constructor
+  . intro p Q h
+    exact h p
+  . intro h
+    apply h
+    exact id
 
 end Universal
 
@@ -66,7 +90,8 @@ inhabited, then there exists some element of `A` that satisfies `P`. -/
 
 example {A : Type} {P : A → Prop} (a : A) :
     (∀ x, P x) → (∃ y, P y) := by
-  sorry
+  intro h
+  exact ⟨a, h a⟩
 
 
 /- __Exercise (difficulty: 2/4)__ If `P` is satisfied by some element of `A`, and `Q` is
@@ -74,42 +99,50 @@ satisfied when `P x` is satisfied, then `Q` is satisfied. -/
 
 example {A : Type} {P : A → Prop} {Q : Prop} :
     (∃ x, P x) → (∀ x, P x → Q) → Q := by
-  sorry
+  intro ⟨a, pa⟩ h
+  exact h a pa
 
 
 /- __Exercise (difficulty: 2/4)__  -/
 
 example {A : Type} {P Q : A → Prop} :
     (∃ x, P x) → (∀ y, P y → Q y) → (∃ z, Q z) := by
-  sorry
+  intro ⟨a, pa⟩ h
+  exact ⟨a, h a pa⟩
 
 
 /- __Exercise (difficulty: 2/4)__  -/
 
 example {A B : Type} {P : A → B → Prop} :
     (∃ x : A, ∀ y : B, P x y) → (∀ y : B, ∃ x : A, P x y) := by
-  sorry
+  intro ⟨a, h⟩ y
+  exact ⟨a, h y⟩
 
 
 /- __Exercise (difficulty: 2/4)__  -/
 
 example {A : Type} {P : A → Prop} {Q : Prop} :
     (∀ x, P x → Q) ↔ ((∃ x, P x) → Q) := by
-  sorry
+  constructor
+  . intro h ⟨a, pa⟩
+    exact h a pa
+  . intro h a pa
+    apply h
+    exact ⟨a, pa⟩
 
 
 /- __Exercise (difficulty: 2/4)__ Proof term. -/
 
 theorem exists_forall_forall_exists_term {A B : Type} {R : A → B → Prop} :
     (∃ x, ∀ y, R x y) → ∀ y, ∃ x, R x y :=
-  sorry
+  fun ⟨a, fa⟩ y => ⟨a, fa y⟩
 
 
 /- __Exercise (difficulty: 2/4)__ Proof term. -/
 
 theorem exists_and_term {A : Type} {P Q : A → Prop} :
     (∃ x, P x ∧ Q x) → (∃ x, P x) ∧ (∃ x, Q x) :=
-  sorry
+  fun ⟨a, pa, qa⟩ => ⟨⟨a, pa⟩, ⟨a, qa⟩⟩
 
 
 /- __Exercise (difficulty: 3/4)__ An existential quantifier distributes over disjunction. -/
@@ -137,22 +170,28 @@ and `P` implies `Q` for every object, then every element of `l` satisfies `Q`. -
 
 theorem bounded_forall_tac {A : Type} {P Q : A → Prop} {l : List A} :
     (∀ x ∈ l, P x) → (∀ x, P x → Q x) → ∀ x ∈ l, Q x := by
-  sorry
+  intro h1 h2 x hx
+  apply h2 x
+  apply h1 x hx
 
 theorem bounded_forall_term {A : Type} {P Q : A → Prop} {l : List A} :
     (∀ x ∈ l, P x) → (∀ x, P x → Q x) → ∀ x ∈ l, Q x :=
-  sorry
+  fun h1 h2 x hx => h2 x (h1 x hx)
 
 /- __Exercise (difficulty: 3/4)__ Prove that if `P` implies `Q` for every object,
 and some element of `l` satisfies `P`, then some element of `l` satisfies `Q`. -/
 
 theorem bounded_exists_tac {A : Type} {P Q : A → Prop} {l : List A} :
     (∀ x, P x → Q x) → (∃ x ∈ l, P x) → ∃ x ∈ l, Q x := by
-  sorry
+  intro h1 ⟨a, ha, pa⟩
+  exists a
+  constructor
+  . exact ha
+  . apply h1 a pa
 
 theorem bounded_exists_term {A : Type} {P Q : A → Prop} {l : List A} :
     (∀ x, P x → Q x) → (∃ x ∈ l, P x) → ∃ x ∈ l, Q x :=
-  sorry
+  fun h1 ⟨a, ha, pa⟩ => ⟨a, ha, h1 a pa⟩
 
 end Bounded_quantifiers
 
@@ -165,7 +204,9 @@ exist an element that fails to satisfy `P`. -/
 
 theorem forall_not_exists_not {A : Type} {P : A → Prop} :
     (∀ x, P x) → ¬ (∃ x, ¬ P x) := by
-  sorry
+  intro h1 ⟨a, h2⟩
+  have h3 := h1 a
+  contradiction
 
 
 /- __Exercise (difficulty: 2/4)__ Proof term. -/
@@ -179,13 +220,18 @@ theorem not_exists_forall_not_term {A : Type} {P : A → Prop} :
 
 theorem exists_not_not_forall_term {A : Type} {P : A → Prop} :
     (∃ x, ¬ P x) → ¬ ∀ x, P x :=
-  sorry
+  fun ⟨a, h1⟩ h2 => h1 (h2 a)
 
 
 /- __Exercise (difficulty: 2/4)__ -/
 
 example: False ↔ (∀ q: Prop, q) := by
-  sorry
+  constructor
+  . intro h q
+    contradiction
+  . intro h
+    have hq := h False
+    contradiction
 
 end Negation
 
@@ -196,7 +242,9 @@ section Disproving_false_conjectures
 /- __Exercise (difficulty: 1/4)__ Disprove the conjecture. -/
 
 example : ¬ (∀ b : Bool, b = false) := by
-  sorry
+  intro h
+  have h1 := h true
+  contradiction
 
 
 /-
@@ -205,7 +253,9 @@ Use `1` as a counterexample.
 -/
 
 example : ¬ (∀ n : Nat, n = 0) := by
-  sorry
+  intro h
+  have h1 := h 1
+  contradiction
 
 
 /-
@@ -331,14 +381,17 @@ section Equality
 /- __Exercise (difficulty: 1/4)__ Transitivity of equality. -/
 
 theorem eq_trans {A : Type} {a b c : A} : a = b → b = c → a = c := by
-  sorry
+  intro h1 h2
+  rw [h1]
+  exact h2
 
 
 /- __Exercise (difficulty: 1/4)__ Equal arguments give equal results (congruence):
 if `a = b` then `f a = f b`, for every function `f`. -/
 
 theorem eq_congr {A B : Type} {a b : A} (f : A → B) : a = b → f a = f b := by
-  sorry
+  intro h
+  rw [h]
 
 
 /- __Exercise (difficulty: 2/4)__ Leibniz's principle: if `a = b` and the predicate `P`
@@ -354,7 +407,9 @@ theorem eq_congr₂
     {A B C : Type} {a₁ a₂ : A} {b₁ b₂ : B}
     (f : A → B → C) :
     a₁ = a₂ → b₁ = b₂ → f a₁ b₁ = f a₂ b₂ := by
-  sorry
+  intro h1 h2
+  rw [h1]
+  rw [h2]
 
 end Equality
 
@@ -370,7 +425,11 @@ def depFunInhabitant₁ : (b1 b2 : Bool) →
     | false,false => Bool
     | false,true  => Nat
     | true,_      => Prop) :=
-  sorry
+  fun b1 b2 =>
+    match b1,b2 with
+    | false,false => true
+    | false,true  => 0
+    | true,_      => True
 
 /- __Exercise (difficulty: 2/4)__ Define an inhabitant of the dependent function type below.
 -/
@@ -426,7 +485,7 @@ __Exercise (difficulty: 1/4)__ Recover the correctness property stored in `sqrt4
 -/
 
 theorem sqrt4_correct : sqrt4.val * sqrt4.val = 4 :=
-  sorry
+  rfl
 
 
 /-
@@ -436,7 +495,8 @@ can always be extracted.
 
 def subtypeWitness {A : Type} {P : A → Prop} :
     {x : A // P x} → A := by
-  sorry
+  intro s
+  exact s.val
 
 /-
 __Exercise (difficulty: 3/4).__ Prove the induction principle directly using
@@ -448,7 +508,7 @@ theorem nat_induction_term
     (h0 : P 0)
     (hs : ∀ n, P n → P (n + 1)) :
     ∀ n, P n :=
-  sorry
+  Nat.rec h0 hs
 
 
 end Dependent_types

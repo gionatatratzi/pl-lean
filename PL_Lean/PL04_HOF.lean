@@ -190,8 +190,8 @@ example : ∀ (n : Nat), incr n = (fun n : Nat => n + 1) n := by
 
 /- __Exercise__: Resolve the sorry's. -/
 
-example : (fun f => f 5) (fun n => n + 1) = sorry := by sorry
-example : (fun f => f 5) (fun n => n * n) = sorry := by sorry
+example : (fun f => f 5) (fun n => n + 1) = 6 := by rfl
+example : (fun f => f 5) (fun n => n * n) = 25 := by rfl
 
 
 /-
@@ -248,18 +248,19 @@ This is why `isEven` cannot be supplied to `applyTwiceN`: `isEven` returns a
 
 
 /- __Exercise__: Resolve the sorry's -/
-example : applyTwiceN Nat.succ 5 = sorry := by sorry
-example : applyTwiceN doubleN 3 = sorry := by sorry
-example : applyTwiceN (fun n => n * n) 2 = sorry := by sorry
-example : applyTwiceN (applyTwiceN Nat.succ) 0 = sorry := by sorry
+example : applyTwiceN Nat.succ 5 = 7 := by rfl
+example : applyTwiceN doubleN 3 = 12 := by rfl
+example : applyTwiceN (fun n => n * n) 2 = 16 := by rfl
+example : applyTwiceN (applyTwiceN Nat.succ) 0 = 4 := by rfl
 
 
 /- __Exercise__: Define a function `applyThreeTimesN` satisfying the given tests. -/
 
-def applyThreeTimesN (f : Nat → Nat) (n : Nat) : Nat := sorry
+def applyThreeTimesN (f : Nat → Nat) (n : Nat) : Nat :=
+  f (f (f n))
 
-example : applyThreeTimesN Nat.succ 5 = 8 := by sorry
-example : applyThreeTimesN doubleN 1 = 8 := by sorry
+example : applyThreeTimesN Nat.succ 5 = 8 := by rfl
+example : applyThreeTimesN doubleN 1 = 8 := by rfl
 
 end Functions_as_arguments
 
@@ -295,8 +296,8 @@ def chooseN (s : Bool) (f g : Nat → Nat) : Nat → Nat :=
 
 /- __Exercise__: Resolve the sorry's. -/
 
-example : chooseN true  doubleN Nat.succ 4 = sorry := by sorry
-example : chooseN false doubleN Nat.succ 4 = sorry := by sorry
+example : chooseN true  doubleN Nat.succ 4 = 8 := by rfl
+example : chooseN false doubleN Nat.succ 4 = 5 := by rfl
 
 /-
 Note that `chooseN` does not run `f` or `g`: it just chooses one of the two functions.
@@ -310,10 +311,10 @@ function `h` such that `h(n) = f(n) + g(n)`, for all `n : Nat`.
 -/
 
 def sumFun : (Nat → Nat) → (Nat → Nat) → (Nat → Nat) :=
-  sorry
+  fun f g => fun n => f n + g n
 
-example : sumFun (fun n => n+1) (fun n => n+n) 3 = 10 := by sorry
-example : sumFun (fun n => n+1) (fun n => n+n) 5 = 16 := by sorry
+example : sumFun (fun n => n+1) (fun n => n+n) 3 = 10 := by rfl
+example : sumFun (fun n => n+1) (fun n => n+n) 5 = 16 := by rfl
 
 end Functions_as_return_values
 
@@ -338,8 +339,8 @@ def composeN (f g : Nat → Nat) : Nat → Nat :=
 
 /- __Exercise__: resolve the sorry's -/
 
-example : composeN Nat.succ doubleN 3 = sorry := by sorry
-example : composeN doubleN Nat.succ 3 = sorry := by sorry
+example : composeN Nat.succ doubleN 3 = 7 := by rfl
+example : composeN doubleN Nat.succ 3 = 8 := by rfl
 
 /-
 After solving the previous exercise, you should realise that function composition is
@@ -356,8 +357,8 @@ def applyThenTest (p : Nat → Bool) (f : Nat → Nat) : Nat → Bool :=
 
 /- __Exercise__: resolve the sorry's -/
 
-example : applyThenTest isEven Nat.succ 3 = sorry := by sorry
-example : applyThenTest isEven Nat.succ 4 = sorry := by sorry
+example : applyThenTest isEven Nat.succ 3 = true := by rfl
+example : applyThenTest isEven Nat.succ 4 = false := by rfl
 
 /-
 Lean has a built-in composition operator `∘`, entered as `\comp`:
@@ -388,7 +389,8 @@ __Exercise__: prove that `idN` is also the right identity of composition.
 -/
 
 theorem composeN_identity_right (f : Nat → Nat) : composeN f idN = f := by
-  sorry
+  funext n
+  rfl
 
 
 /-
@@ -397,7 +399,8 @@ __Exercise__ Prove that function composition is associative.
 
 theorem composeN_assoc (f g h : Nat → Nat) :
     composeN (composeN f g) h = composeN f (composeN g h) := by
-  sorry
+  funext n
+  rfl
 
 end Composition
 
@@ -448,7 +451,8 @@ Hint: Use `funext` and `simp`.
 -/
 
 theorem deposit_zero : deposit 0 = idN := by
-  sorry
+  funext n
+  rfl
 
 /-
 __Exercise__: Prove that two consecutive deposits can be combined into one.
@@ -503,9 +507,9 @@ example : iterateN Nat.succ 5 0 = 5 := by rfl
 
 /- __Exercise__ Resolve the sorry's -/
 
-example : iterateN Nat.succ 3 12 = sorry := by sorry
-example : iterateN (fun n => n + 3) 4 0 = sorry := by sorry
-example : iterateN (addN 2) 4 1 = sorry := by sorry
+example : iterateN Nat.succ 3 12 = 15 := by rfl
+example : iterateN (fun n => n + 3) 4 0 = 12 := by rfl
+example : iterateN (addN 2) 4 1 = 9 := by rfl
 
 /- We can easily prove that `applyTwice` is a special case of `iterateN` when `k=2` -/
 theorem applyTwiceN_eq_iterateN2 (f : Nat → Nat) :
@@ -514,12 +518,13 @@ theorem applyTwiceN_eq_iterateN2 (f : Nat → Nat) :
 
 
 /- __Exercise__ Define the function `pow2` (exponentiation in base 2) using `iterateN` (no recursion!). -/
-def pow2 (n : Nat) : Nat := sorry
+def pow2 (n : Nat) : Nat :=
+  iterateN (fun x => x + x) n 1
 
-example : pow2 0 = 1 := by sorry
-example : pow2 1 = 2 := by sorry
-example : pow2 2 = 4 := by sorry
-example : pow2 3 = 8 := by sorry
+example : pow2 0 = 1 := by rfl
+example : pow2 1 = 2 := by rfl
+example : pow2 2 = 4 := by rfl
+example : pow2 3 = 8 := by rfl
 
 
 /-
@@ -610,11 +615,11 @@ def sumBelow (f : Nat → Nat) (n : Nat) : Nat :=
 
 /- __Exercise__ Resolve the sorry's. -/
 
-example : sumBelow (λ _ => 1) 7 = sorry         := by sorry
-example : sumBelow (λ n => n) 5 = sorry         := by sorry
-example : sumBelow (λ n => n) 6 = sorry         := by sorry
-example : sumBelow (λ n => 2 * n - 1) 6 = sorry := by sorry
-example : sumBelow (λ n => 2 * n - 1) 7 = sorry := by sorry
+example : sumBelow (λ _ => 1) 7 = 7         := by rfl
+example : sumBelow (λ n => n) 5 = 10         := by rfl
+example : sumBelow (λ n => n) 6 = 15         := by rfl
+example : sumBelow (λ n => 2 * n - 1) 6 = 25 := by rfl
+example : sumBelow (λ n => 2 * n - 1) 7 = 36 := by rfl
 
 /-
 __Exercise (difficulty: 1/4)__ Prove that summing the constant `1` counts the elements in the range.
@@ -624,17 +629,18 @@ theorem sumBelow_one (n : Nat) :
     sumBelow (fun _ => 1) n = n := by
   sorry
 
+
 /-
 __Exercise__ (**difficulty: 1/4**): define `sumOfSquares` by supplying an
 anonymous squaring function to `sumBelow`.  Do not write another recursion.
 -/
 
 def sumOfSquares (n : Nat) : Nat :=
-  sorry
+  sumBelow (fun n => n * n) n
 
-example : sumOfSquares 0 = 0  := by sorry
-example : sumOfSquares 4 = 14 := by sorry
-example : sumOfSquares 6 = 55 := by sorry
+example : sumOfSquares 0 = 0  := by rfl
+example : sumOfSquares 4 = 14 := by rfl
+example : sumOfSquares 6 = 55 := by rfl
 
 
 /-
@@ -656,11 +662,13 @@ __Exercise (difficulty: 1/4)__ Define the function `anyBelow`, that returns `tru
 whenever there **exists** some element in the range `0,...,n-1` that satisfies `p`.
 -/
 def anyBelow (p : Nat → Bool) (n : Nat) : Bool :=
-  sorry
+  match n with
+  | 0      => false
+  | n' + 1 => if p n' then true else anyBelow p n'
 
-example : anyBelow (fun i => eqN i 7) 10  = true := by sorry
-example : anyBelow (fun i => eqN i 11) 10 = false := by sorry
-example : anyBelow (fun i => eqN i 10) 10 = false := by sorry
+example : anyBelow (fun i => eqN i 7) 10  = true := by rfl
+example : anyBelow (fun i => eqN i 11) 10 = false := by rfl
+example : anyBelow (fun i => eqN i 10) 10 = false := by rfl
 
 /-
 __Exercise (difficulty: 1/4)__ Define the function `allBelow`, that returns `true`
@@ -668,11 +676,13 @@ whenever **all** the elements in the range `0,...,n-1` satisfy `p`.
 -/
 
 def allBelow (p : Nat → Bool) (n : Nat) : Bool :=
-  sorry
+  match n with
+  | 0      => true
+  | n' + 1 => if p n' then allBelow p n' else false
 
-example : allBelow (fun i => eqN (addN i 0) i) 50 = true := by sorry
-example : allBelow (fun i => eqN (doubleN i) i) 10 = false := by sorry
-example : allBelow (fun i => ltN i 10) 10 = true := by sorry
+example : allBelow (fun i => eqN (addN i 0) i) 50 = true := by rfl
+example : allBelow (fun i => eqN (doubleN i) i) 10 = false := by rfl
+example : allBelow (fun i => ltN i 10) 10 = true := by rfl
 
 
 end Bounded_experiments
@@ -695,10 +705,12 @@ __Exercise (difficulty: 1/4)__ Define `repeatAdd k a`, which returns a function 
 -/
 
 def repeatAdd (k a : Nat) : Nat → Nat :=
-  sorry
+  match k with
+  | 0      => fun n => n
+  | k' + 1 => fun n => repeatAdd k' a (n + a)
 
-example : repeatAdd 3 5 10 = 25 := by sorry
-example : repeatAdd 0 5 10 = 10 := by sorry
+example : repeatAdd 3 5 10 = 25 := by rfl
+example : repeatAdd 0 5 10 = 10 := by rfl
 
 /-
 __Exercise (difficulty: 1/4)__ Prove theorem `repeatAdd_succ_left`. Hint: you do not need induction.
@@ -707,12 +719,19 @@ __Exercise (difficulty: 1/4)__ Prove theorem `repeatAdd_succ_left`. Hint: you do
 theorem repeatAdd_succ_left (a b c : Nat) : repeatAdd (a+1) b c = addN (repeatAdd a b c) b := by
   sorry
 
+
 /-
 __Exercise (difficulty: 2/4)__ Prove the following equivalence between `repeatAdd` and `mulN`.
 -/
 
 theorem repeatAdd_eq_mulN (a b : Nat) : repeatAdd b a 0 = mulN a b := by
-  sorry
+  induction b with
+  | zero =>
+      rfl
+  | succ b' ih =>
+      rw [repeatAdd_succ_left]
+      rw [ih]
+      rfl
 
 end Exercises_repeated_additions
 
@@ -741,7 +760,13 @@ passes on every finite range.
 
 theorem allBelow_true (n : Nat) :
     allBelow (fun _ => true) n = true := by
-  sorry
+  induction n with
+  | zero =>
+      rfl
+  | succ n' ih =>
+      rw [allBelow]
+      rw [ih]
+      rfl
 
 /-
 __Exercise (difficulty: 2/4)__ Prove that checking that all values satisfy `p`
@@ -766,7 +791,13 @@ theorem allBelow_of_forall
     (n : Nat)
     (h : ∀ i : Nat, p i = true) :
     allBelow p n := by
-  sorry
+  induction n with
+  | zero =>
+      rfl
+  | succ n' ih =>
+      rw [allBelow]
+      rw [h n']
+      exact ih
 
 
 /-
@@ -778,10 +809,11 @@ Hint: since `op` takes two arguments, you will need two uses of `allBelow`.
 -/
 
 def checkCommutativeBelow (op : Nat → Nat → Nat) (n : Nat) : Bool :=
-  sorry
+  allBelow (fun a => allBelow (fun b => eqN (op a b) (op b a)) n) n
 
-example : checkCommutativeBelow addN 20 = true      := by sorry
-example : checkCommutativeBelow Nat.sub 20 = false  := by sorry
+example : checkCommutativeBelow addN 20 = true      := by rfl
+example : checkCommutativeBelow mulN 20 = true      := by sorry
+example : checkCommutativeBelow Nat.sub 20 = false  := by rfl
 
 /-
 __Exercise (difficulty: 2/4)__ Prove that if an operator is commutative, then
@@ -836,10 +868,10 @@ theorem depositBank_other
 If the account does not contain sufficient funds, then the operation has no effect. -/
 
 def withdrawBank (a : Nat) (n : Nat) (b : Bank) : Bank :=
-  sorry
+  fun x => if x = a then if b a ≥ n then b a - n else b a else b x
 
-example : withdrawBank 3 20  (depositBank 3 100 emptyBank) 3 = 80  := by sorry
-example : withdrawBank 3 120 (depositBank 3 100 emptyBank) 3 = 100 := by sorry
+example : withdrawBank 3 20  (depositBank 3 100 emptyBank) 3 = 80  := by rfl
+example : withdrawBank 3 120 (depositBank 3 100 emptyBank) 3 = 100 := by rfl
 
 /- __Exercise (difficulty: 2/4)__ Prove that two deposits on the same account have the
 same effect of a single deposit of the sum of the amounts.

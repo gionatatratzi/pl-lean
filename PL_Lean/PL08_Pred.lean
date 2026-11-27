@@ -270,11 +270,16 @@ then every `x` satisfies `P` or `Q`. -/
 
 theorem forall_or {A : Type} {P Q : A → Prop} :
     (∀ x, P x) ∨ (∀ x, Q x) → ∀ x, P x ∨ Q x := by
-  sorry
+  intro h x
+  cases h with
+  | inl hp => apply Or.inl (hp x)
+  | inr hq => apply Or.inr (hq x)
 
 theorem forall_or_term {A : Type} {P Q : A → Prop} :
     (∀ x, P x) ∨ (∀ x, Q x) → ∀ x, P x ∨ Q x :=
-  sorry
+  fun h x => match h with
+  | .inl hp => .inl (hp x)
+  | .inr hq => .inr (hq x)
 
 /-
 Note that the previous proof works as well to show the following type is inhabited.
@@ -347,10 +352,11 @@ theorem exists_pair_term : ∃ n : Nat, ∃ m : Nat, (n + m = 5 ∧ n+1 = m) :=
 if `a` satisfies `P`, then there exists some `x` that satisfies `P`. -/
 
 theorem exists_intro {A : Type} {P : A → Prop} (a : A) : P a → ∃ x, P x := by
-  sorry
+  intro pa
+  exists a
 
 theorem exists_intro_term {A : Type} {P : A → Prop} (a : A) : P a → ∃ x, P x :=
-  sorry
+  fun pa => ⟨a, pa⟩
 
 
 /- The following proof shows how to use an existential in the context.
@@ -378,7 +384,11 @@ then some `x` satisfies `P` and some `x` satisfies `Q`. -/
 
 theorem exists_and {A : Type} {P Q : A → Prop} :
     (∃ x, P x ∧ Q x) → (∃ x, P x) ∧ (∃ x, Q x) := by
-  sorry
+  intro h
+  rcases h with ⟨a, pa, qa⟩
+  constructor
+  · exists a
+  · exists a
 
 
 /-
@@ -396,8 +406,11 @@ is related by `R` to every `y`, then every `y` is related to some `x`. -/
 
 theorem exists_forall_forall_exists {A B : Type} {R : A → B → Prop} :
     (∃ x, ∀ y, R x y) → ∀ y, ∃ x, R x y := by
-  sorry
-
+  intro h
+  rcases h with ⟨a, fa⟩
+  intro y
+  exists a
+  exact fa y
 
 /-
 __Checkpoint 5__  Is the **converse** `(∀ y, ∃ x, R x y) → ∃ x, ∀ y, R x y` provable?
@@ -476,10 +489,12 @@ theorem forall_nil_term {A : Type} {P : A → Prop} : ∀ x ∈ ([] : List A), P
 /- __Exercise (difficulty: 1/4)__ Prove the dual result of `forall_nil` for exists. -/
 
 theorem not_exists_nil_tac {A : Type} {P : A → Prop} : ¬ ∃ x ∈ ([] : List A), P x := by
-  sorry
+  intro h
+  rcases h with ⟨x, hx, px⟩
+  cases hx
 
 theorem not_exists_nil_term {A : Type} {P : A → Prop} : ¬ ∃ x ∈ ([] : List A), P x :=
-  sorry
+  fun ⟨_x, hx, _px⟩ => nomatch hx
 
 end Bounded_quantifiers
 
@@ -725,7 +740,8 @@ __Checkpoint 6__  Which of the following claims does Lean accept, and why?
 /- __Exercise (difficulty: 1/4)__ Symmetry of equality.  -/
 
 theorem eq_symm {A : Type} {a b : A} : a = b → b = a := by
-  sorry
+  intro h
+  rw [h]
 
 end Equality
 
